@@ -1,5 +1,7 @@
 import 'package:pigeon/pigeon.dart';
 
+enum PermissionStatus { granted, denied, permanentlyDenied }
+
 @ConfigurePigeon(
   PigeonOptions(
     dartOut: 'lib/platform/permission_api.g.dart',
@@ -13,6 +15,8 @@ import 'package:pigeon/pigeon.dart';
 )
 @HostApi()
 abstract class PermissionApi {
+  PermissionStatus isIgnoringBatteryOptimizations();
+
   bool hasManageMediaPermission();
 
   @async
