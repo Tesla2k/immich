@@ -94,6 +94,9 @@ export type SystemConfig = {
     faces: {
       import: boolean;
     };
+    sidecar: {
+      write: boolean;
+    };
   };
   oauth: {
     autoLaunch: boolean;
@@ -284,6 +287,9 @@ export const defaults = Object.freeze<SystemConfig>({
   metadata: {
     faces: {
       import: false,
+    },
+    sidecar: {
+      write: true,
     },
   },
   oauth: {

@@ -488,11 +488,21 @@ class SystemConfigFacesDto {
   import!: boolean;
 }
 
+class SystemConfigSidecarDto {
+  @ValidateBoolean({ description: 'Write metadata (tags, rating, description, …) to XMP sidecar files' })
+  write!: boolean;
+}
+
 class SystemConfigMetadataDto {
   @Type(() => SystemConfigFacesDto)
   @ValidateNested()
   @IsObject()
   faces!: SystemConfigFacesDto;
+
+  @Type(() => SystemConfigSidecarDto)
+  @ValidateNested()
+  @IsObject()
+  sidecar!: SystemConfigSidecarDto;
 }
 
 class SystemConfigServerDto {

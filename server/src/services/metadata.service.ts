@@ -35,7 +35,7 @@ import { getAssetFiles } from 'src/utils/asset.util';
 import { isAssetChecksumConstraint } from 'src/utils/database';
 import { mergeTimeZone } from 'src/utils/date';
 import { mimeTypes } from 'src/utils/mime-types';
-import { isFaceImportEnabled } from 'src/utils/misc';
+import { isFaceImportEnabled, isSidecarWriteEnabled } from 'src/utils/misc';
 import { upsertTags } from 'src/utils/tag';
 import { Tasks } from 'src/utils/tasks';
 
@@ -334,7 +334,12 @@ export class MetadataService extends BaseService {
         }),
       async () => {
         await this.assetRepository.upsertExif(exifData, { lockedPropertiesBehavior: 'skip' });
-        await this.applyTagList(asset);
+        // When sidecar writing is disabled, tags are managed in the database only and the
+        // file is NOT treated as the source of truth. Skip the reconcile so manually added
+        // DB tags are not wiped (important for read-only external libraries).
+        if (isSidecarWriteEnabled(metadata)) {
+          await this.applyTagList(asset);
+        }
       },
     );
 
@@ -425,17 +430,29 @@ export class MetadataService extends BaseService {
 
   @OnEvent({ name: 'AssetTag' })
   async handleTagAsset({ assetId }: ArgOf<'AssetTag'>) {
+    const { metadata } = await this.getConfig({ withCache: true });
+    if (!isSidecarWriteEnabled(metadata)) {
+      return;
+    }
     await this.jobRepository.queue({ name: JobName.SidecarWrite, data: { id: assetId } });
   }
 
   @OnEvent({ name: 'AssetUntag' })
   async handleUntagAsset({ assetId }: ArgOf<'AssetUntag'>) {
+    const { metadata } = await this.getConfig({ withCache: true });
+    if (!isSidecarWriteEnabled(metadata)) {
+      return;
+    }
     await this.jobRepository.queue({ name: JobName.SidecarWrite, data: { id: assetId } });
   }
 
   @OnJob({ name: JobName.SidecarWrite, queue: QueueName.Sidecar })
   async handleSidecarWrite(job: JobOf<JobName.SidecarWrite>): Promise<JobStatus> {
     const { id } = job;
+    const { metadata } = await this.getConfig({ withCache: true });
+    if (!isSidecarWriteEnabled(metadata)) {
+      return JobStatus.Skipped;
+    }
     const asset = await this.assetJobRepository.getForSidecarWriteJob(id);
     if (!asset) {
       return JobStatus.Failed;
