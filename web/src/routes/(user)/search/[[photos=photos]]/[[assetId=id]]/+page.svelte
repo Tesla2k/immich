@@ -15,6 +15,7 @@
   import DeleteAssets from '$lib/components/timeline/actions/DeleteAssetsAction.svelte';
   import DownloadAction from '$lib/components/timeline/actions/DownloadAction.svelte';
   import FavoriteAction from '$lib/components/timeline/actions/FavoriteAction.svelte';
+  import PublishAction from '$lib/components/timeline/actions/PublishAction.svelte';
   import SetVisibilityAction from '$lib/components/timeline/actions/SetVisibilityAction.svelte';
   import TagAction from '$lib/components/timeline/actions/TagAction.svelte';
   import AssetSelectControlBar from '$lib/components/timeline/AssetSelectControlBar.svelte';
@@ -331,6 +332,8 @@
             icon={mdiSelectAll}
             onclick={handleSelectAll}
           />
+          <!-- LikFoto: prominent veröffentlichen -->
+          <PublishAction />
           <ActionButton action={Actions.AddToAlbum} />
           {#if assetMultiSelectManager.isAllUserOwned}
             <FavoriteAction
@@ -356,6 +359,7 @@
               {#if $preferences.tags.enabled}
                 <TagAction menuItem />
               {/if}
+              <PublishAction menuItem unpublish />
               <DeleteAssets menuItem {onAssetDelete} onUndoDelete={onSearchQueryUpdate} />
               <hr />
               <ActionMenuItem action={Actions.RegenerateThumbnailJob} />
