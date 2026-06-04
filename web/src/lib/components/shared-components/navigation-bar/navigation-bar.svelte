@@ -5,6 +5,7 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { clickOutside } from '$lib/actions/click-outside';
+  import MediaFilterToggle from '$lib/components/shared-components/navigation-bar/media-filter-toggle.svelte';
   import NotificationPanel from '$lib/components/shared-components/navigation-bar/notification-panel.svelte';
   import SearchBar from '$lib/components/shared-components/search-bar/search-bar.svelte';
   import SkipLink from '$lib/elements/SkipLink.svelte';
@@ -89,6 +90,9 @@
       </div>
 
       <section class="flex place-items-center justify-end gap-1 md:gap-2 w-full sm:w-auto">
+        <!-- LikFoto: globaler Foto/Film/Beide-Umschalter -->
+        <MediaFilterToggle />
+
         {#if featureFlagsManager.value.search}
           <IconButton
             color="secondary"

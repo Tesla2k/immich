@@ -111,6 +111,8 @@ export const Route = {
     const query = Object.keys(metadata).length === 0 ? undefined : JSON.stringify(metadata);
     return `/search` + asQueryString({ query });
   },
+  // LikFoto: Vollseiten-Suche (Suchoptionen + Sidebar)
+  find: () => '/find',
 
   // sharing
   sharing: () => '/sharing',

@@ -18,6 +18,7 @@
   import { assetMultiSelectManager } from '$lib/managers/asset-multi-select-manager.svelte';
   import { TimelineManager } from '$lib/managers/timeline-manager/timeline-manager.svelte';
   import { getAssetBulkActions } from '$lib/services/asset.service';
+  import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
   import { preferences } from '$lib/stores/user.store';
   import { ActionButton, CommandPaletteDefaultProvider } from '@immich/ui';
   import { mdiDotsVertical } from '@mdi/js';
@@ -31,7 +32,7 @@
   let { data }: Props = $props();
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
-  const options = { isFavorite: true, withStacked: true };
+  const options = $derived({ isFavorite: true, withStacked: true, assetType: mediaFilterStore.assetType });
 
   const handleEscape = () => {
     if (assetMultiSelectManager.selectionActive) {

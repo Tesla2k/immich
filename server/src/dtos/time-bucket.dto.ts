@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
 import type { BBoxDto } from 'src/dtos/bbox.dto';
-import { AssetOrder, AssetVisibility } from 'src/enum';
+import { AssetOrder, AssetType, AssetVisibility } from 'src/enum';
 import { ValidateBBox } from 'src/utils/bbox';
 import { ValidateBoolean, ValidateEnum, ValidateUUID } from 'src/validation';
 
@@ -54,6 +54,14 @@ export class TimeBucketDto {
     description: 'Filter by asset visibility status (ARCHIVE, TIMELINE, HIDDEN, LOCKED)',
   })
   visibility?: AssetVisibility;
+
+  @ValidateEnum({
+    enum: AssetType,
+    name: 'AssetType',
+    optional: true,
+    description: 'Filter by asset type (IMAGE, VIDEO, AUDIO, OTHER)',
+  })
+  assetType?: AssetType;
 
   @ValidateBoolean({
     optional: true,

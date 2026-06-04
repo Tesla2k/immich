@@ -6,7 +6,6 @@
   import Breadcrumbs from '$lib/components/shared-components/tree/breadcrumbs.svelte';
   import TreeItemThumbnails from '$lib/components/shared-components/tree/tree-item-thumbnails.svelte';
   import TreeItems from '$lib/components/shared-components/tree/tree-items.svelte';
-  import Sidebar from '$lib/components/sidebar/sidebar.svelte';
   import AssetSelectControlBar from '$lib/components/timeline/AssetSelectControlBar.svelte';
   import Timeline from '$lib/components/timeline/Timeline.svelte';
   import ArchiveAction from '$lib/components/timeline/actions/ArchiveAction.svelte';
@@ -27,6 +26,7 @@
   import { Route } from '$lib/route';
   import { getAssetBulkActions } from '$lib/services/asset.service';
   import { getTagActions } from '$lib/services/tag.service';
+  import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
   import { preferences } from '$lib/stores/user.store';
   import { joinPaths, TreeNode } from '$lib/utils/tree-utils';
   import { getAllTags, type TagResponseDto } from '@immich/sdk';
@@ -46,7 +46,7 @@
   const tag = $derived(tree.traverse(data.path));
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
-  const options = $derived({ deferInit: !tag, tagId: tag?.id });
+  const options = $derived({ deferInit: !tag, tagId: tag?.id, assetType: mediaFilterStore.assetType });
 
   const handleNavigation = (tag: string) => navigateToView(joinPaths(data.path, tag));
 
@@ -76,38 +76,40 @@
 
 <OnEvents onTagCreate={onRefresh} onTagUpdate={onRefresh} {onTagDelete} />
 
+<!-- LikFoto: globale Sidebar bleibt sichtbar; Tag-Baum als Panel innerhalb der Seite -->
 <UserPageLayout title={data.meta.title} actions={[Create, Update, Delete]}>
-  {#snippet sidebar()}
-    <Sidebar>
+  <div class="flex h-full gap-2">
+    <!-- Tag-Explorer als linkes Panel (ersetzt nicht mehr die Hauptnavigation) -->
+    <aside
+      class="hidden md:block w-60 shrink-0 overflow-y-auto immich-scrollbar border-e border-gray-200 dark:border-gray-700 pe-2"
+    >
       <SkipLink target={`#${headerId}`} text={$t('skip_to_tags')} breakpoint="md" />
-      <section>
-        <Text class="ps-4 mb-4" size="small">{$t('explorer')}</Text>
-        <div class="h-full">
-          <TreeItems icons={{ default: mdiTag, active: mdiTag }} {tree} active={tag.path} {getLink} />
-        </div>
-      </section>
-    </Sidebar>
-  {/snippet}
+      <Text class="ps-4 mb-4 block" size="small">{$t('explorer')}</Text>
+      <TreeItems icons={{ default: mdiTag, active: mdiTag }} {tree} active={tag.path} {getLink} />
+    </aside>
 
-  <Breadcrumbs node={tag} icon={mdiTagMultiple} title={$t('tags')} {getLink} />
+    <div class="flex-1 min-w-0 flex flex-col">
+      <Breadcrumbs node={tag} icon={mdiTagMultiple} title={$t('tags')} {getLink} />
 
-  <section class="mt-2 h-[calc(100%-(--spacing(20)))] overflow-auto immich-scrollbar">
-    {#if tag.hasAssets}
-      <Timeline
-        enableRouting={true}
-        bind:timelineManager
-        {options}
-        assetInteraction={assetMultiSelectManager}
-        removeAction={AssetAction.UNARCHIVE}
-      >
-        {#snippet empty()}
+      <section class="mt-2 flex-1 overflow-auto immich-scrollbar">
+        {#if tag.hasAssets}
+          <Timeline
+            enableRouting={true}
+            bind:timelineManager
+            {options}
+            assetInteraction={assetMultiSelectManager}
+            removeAction={AssetAction.UNARCHIVE}
+          >
+            {#snippet empty()}
+              <TreeItemThumbnails items={tag.children} icon={mdiTag} onClick={handleNavigation} />
+            {/snippet}
+          </Timeline>
+        {:else}
           <TreeItemThumbnails items={tag.children} icon={mdiTag} onClick={handleNavigation} />
-        {/snippet}
-      </Timeline>
-    {:else}
-      <TreeItemThumbnails items={tag.children} icon={mdiTag} onClick={handleNavigation} />
-    {/if}
-  </section>
+        {/if}
+      </section>
+    </div>
+  </div>
 </UserPageLayout>
 
 <section>

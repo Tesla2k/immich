@@ -8,6 +8,7 @@
   import { assetMultiSelectManager } from '$lib/managers/asset-multi-select-manager.svelte';
   import { Route } from '$lib/route';
   import { getAssetBulkActions } from '$lib/services/asset.service';
+  import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
   import { AssetVisibility } from '@immich/sdk';
   import { ActionButton, CommandPaletteDefaultProvider } from '@immich/ui';
   import { mdiArrowLeft } from '@mdi/js';
@@ -24,6 +25,7 @@
     userId: data.partner.id,
     visibility: AssetVisibility.Timeline,
     withStacked: true,
+    assetType: mediaFilterStore.assetType,
   });
 
   const handleEscape = () => {

@@ -17,6 +17,7 @@
   import { TimelineManager } from '$lib/managers/timeline-manager/timeline-manager.svelte';
   import { Route } from '$lib/route';
   import { getUserActions } from '$lib/services/user.service';
+  import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
   import { AssetVisibility } from '@immich/sdk';
   import { mdiDotsVertical } from '@mdi/js';
   import { t } from 'svelte-i18n';
@@ -29,7 +30,7 @@
   let { data }: Props = $props();
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
-  const options = { visibility: AssetVisibility.Locked };
+  const options = $derived({ visibility: AssetVisibility.Locked, assetType: mediaFilterStore.assetType });
 
   const handleEscape = () => {
     if (assetMultiSelectManager.selectionActive) {
