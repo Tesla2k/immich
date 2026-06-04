@@ -1,0 +1,213 @@
+<script lang="ts">
+  import ButtonContextMenu from '$lib/components/shared-components/context-menu/button-context-menu.svelte';
+  import UserPageLayout from '$lib/components/layouts/user-page-layout.svelte';
+  import ArchiveAction from '$lib/components/timeline/actions/ArchiveAction.svelte';
+  import ChangeDate from '$lib/components/timeline/actions/ChangeDateAction.svelte';
+  import ChangeDescription from '$lib/components/timeline/actions/ChangeDescriptionAction.svelte';
+  import ChangeLocation from '$lib/components/timeline/actions/ChangeLocationAction.svelte';
+  import CreateSharedLink from '$lib/components/timeline/actions/CreateSharedLinkAction.svelte';
+  import DeleteAssets from '$lib/components/timeline/actions/DeleteAssetsAction.svelte';
+  import DownloadAction from '$lib/components/timeline/actions/DownloadAction.svelte';
+  import FavoriteAction from '$lib/components/timeline/actions/FavoriteAction.svelte';
+  import SelectAllAssets from '$lib/components/timeline/actions/SelectAllAction.svelte';
+  import SetVisibilityAction from '$lib/components/timeline/actions/SetVisibilityAction.svelte';
+  import TagAction from '$lib/components/timeline/actions/TagAction.svelte';
+  import AssetSelectControlBar from '$lib/components/timeline/AssetSelectControlBar.svelte';
+  import Timeline from '$lib/components/timeline/Timeline.svelte';
+  import { AssetAction } from '$lib/constants';
+  import { assetMultiSelectManager } from '$lib/managers/asset-multi-select-manager.svelte';
+  import { TimelineManager } from '$lib/managers/timeline-manager/timeline-manager.svelte';
+  import { getAssetBulkActions } from '$lib/services/asset.service';
+  import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
+  import { preferences } from '$lib/stores/user.store';
+  import { handleError } from '$lib/utils/handle-error';
+  import { AssetVisibility, getAllTags, type TagResponseDto } from '@immich/sdk';
+  import { ActionButton, Button, CommandPaletteDefaultProvider, Icon, Text } from '@immich/ui';
+  import { mdiChevronDown, mdiChevronRight, mdiDotsVertical, mdiTagMultipleOutline } from '@mdi/js';
+  import { onMount } from 'svelte';
+  import { t } from 'svelte-i18n';
+  import { SvelteSet } from 'svelte/reactivity';
+
+  type TagNode = { id: string; label: string; value: string; children: TagNode[] };
+
+  let roots = $state<TagNode[]>([]);
+  const selected = new SvelteSet<string>();
+  const expanded = new SvelteSet<string>();
+
+  let timelineManager = $state<TimelineManager>() as TimelineManager;
+
+  // Default: keine Tags ausgewählt = alle Bilder. Jeder Tag verengt (UND, via tagIds).
+  const options = $derived({
+    visibility: AssetVisibility.Timeline,
+    withStacked: true,
+    tagIds: selected.size > 0 ? [...selected] : undefined,
+    assetType: mediaFilterStore.assetType,
+  });
+
+  const buildTree = (tags: TagResponseDto[]): TagNode[] => {
+    const byId = new Map<string, TagNode & { parentId: string | null }>();
+    for (const tag of tags) {
+      byId.set(tag.id, {
+        id: tag.id,
+        value: tag.value,
+        label: tag.value.split('/').pop() ?? tag.value,
+        parentId: tag.parentId ?? null,
+        children: [],
+      });
+    }
+    const top: TagNode[] = [];
+    for (const node of byId.values()) {
+      if (node.parentId && byId.has(node.parentId)) {
+        byId.get(node.parentId)!.children.push(node);
+      } else {
+        top.push(node);
+      }
+    }
+    const sortRec = (nodes: TagNode[]) => {
+      nodes.sort((a, b) => a.label.localeCompare(b.label));
+      for (const n of nodes) {
+        sortRec(n.children);
+      }
+    };
+    sortRec(top);
+    return top;
+  };
+
+  onMount(async () => {
+    try {
+      roots = buildTree(await getAllTags());
+      for (const r of roots) {
+        if (r.children.length > 0) {
+          expanded.add(r.id);
+        }
+      }
+    } catch (error) {
+      handleError(error, 'Tags konnten nicht geladen werden.');
+    }
+  });
+
+  const toggleSelected = (id: string) => (selected.has(id) ? selected.delete(id) : selected.add(id));
+  const toggleExpanded = (id: string) => (expanded.has(id) ? expanded.delete(id) : expanded.add(id));
+
+  const handleSetVisibility = (assetIds: string[]) => {
+    timelineManager.removeAssets(assetIds);
+    assetMultiSelectManager.clear();
+  };
+</script>
+
+{#snippet tagRow(node: TagNode, depth: number)}
+  <div class="flex items-center gap-1" style="padding-inline-start: {depth * 1}rem">
+    {#if node.children.length > 0}
+      <button
+        type="button"
+        class="flex h-5 w-5 items-center justify-center rounded hover:bg-gray-200 dark:hover:bg-gray-700"
+        onclick={() => toggleExpanded(node.id)}
+        aria-label="Auf-/zuklappen"
+      >
+        <Icon icon={expanded.has(node.id) ? mdiChevronDown : mdiChevronRight} size="1.1em" />
+      </button>
+    {:else}
+      <span class="w-5"></span>
+    {/if}
+    <label
+      class="flex flex-1 cursor-pointer items-center gap-2 rounded px-1 py-1 hover:bg-gray-100 dark:hover:bg-gray-800"
+    >
+      <input
+        type="checkbox"
+        class="size-4 accent-primary"
+        checked={selected.has(node.id)}
+        onchange={() => toggleSelected(node.id)}
+      />
+      <span class="text-sm">{node.label}</span>
+    </label>
+  </div>
+  {#if node.children.length > 0 && expanded.has(node.id)}
+    {#each node.children as child (child.id)}
+      {@render tagRow(child, depth + 1)}
+    {/each}
+  {/if}
+{/snippet}
+
+<UserPageLayout title="Nach Tags filtern">
+  <div class="flex h-full gap-2">
+    <!-- Tag-Filter-Panel -->
+    <aside
+      class="hidden w-64 shrink-0 overflow-y-auto immich-scrollbar border-e border-gray-200 pe-2 dark:border-gray-700 md:block"
+    >
+      <div class="flex items-center justify-between gap-2 ps-1 pb-2">
+        <Text size="small" color="secondary">Filter</Text>
+        {#if selected.size > 0}
+          <Button size="tiny" variant="ghost" color="secondary" onclick={() => selected.clear()}>
+            Zurücksetzen ({selected.size})
+          </Button>
+        {/if}
+      </div>
+      {#if roots.length === 0}
+        <Text size="small" color="secondary" class="ps-2">Keine Tags vorhanden.</Text>
+      {:else}
+        {#each roots as node (node.id)}
+          {@render tagRow(node, 0)}
+        {/each}
+      {/if}
+    </aside>
+
+    <!-- Ergebnisse als Timeline (mit Datums-Scrubber) -->
+    <div class="flex flex-1 flex-col">
+      <div class="flex items-center gap-2 pb-2 ps-1">
+        <Icon icon={mdiTagMultipleOutline} size="1.2em" />
+        <Text size="small" color="secondary">
+          {#if selected.size === 0}
+            Alle Bilder – wähle Tags zum Filtern (mehrere = UND)
+          {:else}
+            Gefiltert nach {selected.size} Tag(s) – nur Bilder mit allen markierten Tags
+          {/if}
+        </Text>
+      </div>
+
+      <section class="flex-1 overflow-auto immich-scrollbar">
+        <Timeline
+          enableRouting={true}
+          bind:timelineManager
+          {options}
+          assetInteraction={assetMultiSelectManager}
+          removeAction={AssetAction.UNARCHIVE}
+        />
+      </section>
+    </div>
+  </div>
+</UserPageLayout>
+
+{#if assetMultiSelectManager.selectionActive}
+  <div class="fixed top-0 start-0 w-full z-2">
+    <AssetSelectControlBar>
+      {@const Actions = getAssetBulkActions($t)}
+      <CommandPaletteDefaultProvider name={$t('assets')} actions={Object.values(Actions)} />
+      <CreateSharedLink />
+      <SelectAllAssets {timelineManager} assetInteraction={assetMultiSelectManager} />
+      <ActionButton action={Actions.AddToAlbum} />
+      <FavoriteAction
+        removeFavorite={assetMultiSelectManager.isAllFavorite}
+        onFavorite={(ids, isFavorite) => timelineManager.update(ids, (asset) => (asset.isFavorite = isFavorite))}
+      />
+      <ButtonContextMenu icon={mdiDotsVertical} title={$t('menu')}>
+        <DownloadAction menuItem />
+        <ChangeDate menuItem />
+        <ChangeDescription menuItem />
+        <ChangeLocation menuItem />
+        <ArchiveAction
+          menuItem
+          onArchive={(ids, visibility) => timelineManager.update(ids, (asset) => (asset.visibility = visibility))}
+        />
+        {#if $preferences.tags.enabled}
+          <TagAction menuItem />
+        {/if}
+        <DeleteAssets
+          menuItem
+          onAssetDelete={(assetIds) => timelineManager.removeAssets(assetIds)}
+          onUndoDelete={(assets) => timelineManager.upsertAssets(assets)}
+        />
+        <SetVisibilityAction menuItem onVisibilitySet={handleSetVisibility} />
+      </ButtonContextMenu>
+    </AssetSelectControlBar>
+  </div>
+{/if}

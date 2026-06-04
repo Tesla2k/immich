@@ -12,6 +12,7 @@
     mdiAccountOutline,
     mdiArchiveArrowDown,
     mdiArchiveArrowDownOutline,
+    mdiFilterMultipleOutline,
     mdiHeart,
     mdiHeartOutline,
     mdiImageMultiple,
@@ -43,6 +44,8 @@
 
   {#if $preferences.tags.enabled && $preferences.tags.sidebarWeb}
     <NavbarItem title={$t('tags')} href={Route.tags()} icon={{ icon: mdiTagMultipleOutline, flipped: true }} />
+    <!-- LikFoto: Tags als Filter (mehrere = UND) -->
+    <NavbarItem title="Nach Tags filtern" href={Route.tagFilter()} icon={mdiFilterMultipleOutline} />
   {/if}
 
   {#if $preferences.sharedLinks.enabled && $preferences.sharedLinks.sidebarWeb}

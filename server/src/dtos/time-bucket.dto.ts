@@ -18,6 +18,9 @@ export class TimeBucketDto {
   @ValidateUUID({ optional: true, description: 'Filter assets with a specific tag' })
   tagId?: string;
 
+  @ValidateUUID({ optional: true, each: true, description: 'Filter assets that have ALL of these tags (AND)' })
+  tagIds?: string[];
+
   @ValidateBoolean({
     optional: true,
     description: 'Filter by favorite status (true for favorites only, false for non-favorites only)',

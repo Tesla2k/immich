@@ -115,6 +115,8 @@ export const Route = {
   find: () => '/find',
   // LikFoto: Vollseiten Event-Upload (einzige Upload-Methode)
   eventUpload: () => '/event-upload',
+  // LikFoto: Tag-Facettenfilter (mehrere Tags = UND)
+  tagFilter: () => '/tag-filter',
 
   // sharing
   sharing: () => '/sharing',
