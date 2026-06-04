@@ -34,7 +34,7 @@
     type OnLink,
     type OnUnlink,
   } from '$lib/utils/actions';
-  import { openFileUploadDialog } from '$lib/utils/file-uploader';
+  import { openEventUpload } from '$lib/utils/event-upload';
   import { getAltText } from '$lib/utils/thumbnail-util';
   import { toTimelineAsset } from '$lib/utils/timeline-util';
   import { AssetVisibility } from '@immich/sdk';
@@ -112,7 +112,7 @@
       <ImageCarousel {items} />
     {/if}
     {#snippet empty()}
-      <EmptyPlaceholder text={$t('no_assets_message')} onClick={() => openFileUploadDialog()} class="mt-10 mx-auto" />
+      <EmptyPlaceholder text={$t('no_assets_message')} onClick={() => void openEventUpload()} class="mt-10 mx-auto" />
     {/snippet}
   </Timeline>
 </UserPageLayout>

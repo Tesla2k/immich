@@ -113,6 +113,8 @@ export const Route = {
   },
   // LikFoto: Vollseiten-Suche (Suchoptionen + Sidebar)
   find: () => '/find',
+  // LikFoto: Vollseiten Event-Upload (einzige Upload-Methode)
+  eventUpload: () => '/event-upload',
 
   // sharing
   sharing: () => '/sharing',
