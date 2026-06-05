@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsString } from 'class-validator';
 import type { BBoxDto } from 'src/dtos/bbox.dto';
 import { AssetOrder, AssetType, AssetVisibility } from 'src/enum';
@@ -18,6 +19,8 @@ export class TimeBucketDto {
   @ValidateUUID({ optional: true, description: 'Filter assets with a specific tag' })
   tagId?: string;
 
+  // Einzelner Query-Wert (?tagIds=x) kommt als Skalar -> in Array wandeln, sonst schlägt IsArray fehl.
+  @Transform(({ value }) => (value === undefined || Array.isArray(value) ? value : [value]))
   @ValidateUUID({ optional: true, each: true, description: 'Filter assets that have ALL of these tags (AND)' })
   tagIds?: string[];
 
