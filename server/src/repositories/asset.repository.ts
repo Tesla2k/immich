@@ -78,6 +78,7 @@ interface AssetBuilderOptions {
   tagId?: string;
   tagIds?: string[];
   personId?: string;
+  personIds?: string[];
   userIds?: string[];
   withStacked?: boolean;
   exifInfo?: boolean;
@@ -727,6 +728,7 @@ export class AssetRepository {
               .where('album_asset.albumId', '=', asUuid(options.albumId!)),
           )
           .$if(!!options.personId, (qb) => hasPeople(qb, [options.personId!]))
+          .$if(!!options.personIds?.length, (qb) => hasPeople(qb, options.personIds!))
           .$if(!!options.withStacked, (qb) =>
             qb
               .leftJoin('stack', (join) =>
@@ -819,6 +821,7 @@ export class AssetRepository {
             ),
           )
           .$if(!!options.personId, (qb) => hasPeople(qb, [options.personId!]))
+          .$if(!!options.personIds?.length, (qb) => hasPeople(qb, options.personIds!))
           .$if(!!options.userIds, (qb) => qb.where('asset.ownerId', '=', anyUuid(options.userIds!)))
           .$if(options.isFavorite !== undefined, (qb) => qb.where('asset.isFavorite', '=', options.isFavorite!))
           .$if(!!options.withStacked, (qb) =>

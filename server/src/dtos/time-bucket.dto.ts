@@ -16,6 +16,11 @@ export class TimeBucketDto {
   @ValidateUUID({ optional: true, description: 'Filter assets containing a specific person (face recognition)' })
   personId?: string;
 
+  // Mehrere Personen als UND (Bilder, auf denen ALLE gewählten Personen sind). Skalar -> Array coercen.
+  @Transform(({ value }) => (value === undefined || Array.isArray(value) ? value : [value]))
+  @ValidateUUID({ optional: true, each: true, description: 'Filter assets that contain ALL of these people (AND)' })
+  personIds?: string[];
+
   @ValidateUUID({ optional: true, description: 'Filter assets with a specific tag' })
   tagId?: string;
 

@@ -13,6 +13,7 @@
   import SelectAllAssets from '$lib/components/timeline/actions/SelectAllAction.svelte';
   import SetVisibilityAction from '$lib/components/timeline/actions/SetVisibilityAction.svelte';
   import TagAction from '$lib/components/timeline/actions/TagAction.svelte';
+  import SearchPeopleSection from '$lib/components/shared-components/search-bar/search-people-section.svelte';
   import AssetSelectControlBar from '$lib/components/timeline/AssetSelectControlBar.svelte';
   import Timeline from '$lib/components/timeline/Timeline.svelte';
   import { AssetAction } from '$lib/constants';
@@ -34,14 +35,16 @@
   let roots = $state<TagNode[]>([]);
   const selected = new SvelteSet<string>();
   const expanded = new SvelteSet<string>();
+  const selectedPeople = new SvelteSet<string>();
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
 
-  // Default: keine Tags ausgewählt = alle Bilder. Jeder Tag verengt (UND, via tagIds).
+  // Default: nichts ausgewählt = alle Bilder. Tags UND Personen verengen (alles UND-verknüpft).
   const options = $derived({
     visibility: AssetVisibility.Timeline,
     withStacked: true,
     tagIds: selected.size > 0 ? [...selected] : undefined,
+    personIds: selectedPeople.size > 0 ? [...selectedPeople] : undefined,
     assetType: mediaFilterStore.assetType,
   });
 
@@ -137,9 +140,17 @@
     >
       <div class="flex items-center justify-between gap-2 ps-1 pb-2">
         <Text size="small" color="secondary">Filter</Text>
-        {#if selected.size > 0}
-          <Button size="tiny" variant="ghost" color="secondary" onclick={() => selected.clear()}>
-            Zurücksetzen ({selected.size})
+        {#if selected.size > 0 || selectedPeople.size > 0}
+          <Button
+            size="tiny"
+            variant="ghost"
+            color="secondary"
+            onclick={() => {
+              selected.clear();
+              selectedPeople.clear();
+            }}
+          >
+            Zurücksetzen ({selected.size + selectedPeople.size})
           </Button>
         {/if}
       </div>
@@ -154,13 +165,18 @@
 
     <!-- Ergebnisse als Timeline (mit Datums-Scrubber) -->
     <div class="flex flex-1 flex-col">
+      <!-- Personen-Filter (verhält sich wie Tags: alles UND-verknüpft) -->
+      <div class="mb-2 border-b border-gray-200 pb-1 dark:border-gray-700">
+        <SearchPeopleSection {selectedPeople} />
+      </div>
+
       <div class="flex items-center gap-2 pb-2 ps-1">
         <Icon icon={mdiTagMultipleOutline} size="1.2em" />
         <Text size="small" color="secondary">
-          {#if selected.size === 0}
-            Alle Bilder – wähle Tags zum Filtern (mehrere = UND)
+          {#if selected.size === 0 && selectedPeople.size === 0}
+            Alle Bilder – wähle Tags und/oder Personen zum Filtern (mehrere = UND)
           {:else}
-            Gefiltert nach {selected.size} Tag(s) – nur Bilder mit allen markierten Tags
+            Gefiltert nach {selected.size} Tag(s) + {selectedPeople.size} Person(en) – nur Bilder, die alle erfüllen
           {/if}
         </Text>
       </div>

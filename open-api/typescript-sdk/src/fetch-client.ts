@@ -6446,7 +6446,7 @@ export function tagAssets({ id, bulkIdsDto }: {
 /**
  * Get time bucket
  */
-export function getTimeBucket({ albumId, assetType, bbox, isFavorite, isTrashed, key, order, personId, slug, tagId, tagIds, timeBucket, userId, visibility, withCoordinates, withPartners, withStacked }: {
+export function getTimeBucket({ albumId, assetType, bbox, isFavorite, isTrashed, key, order, personId, personIds, slug, tagId, tagIds, timeBucket, userId, visibility, withCoordinates, withPartners, withStacked }: {
     albumId?: string;
     assetType?: AssetTypeEnum;
     bbox?: string;
@@ -6455,6 +6455,7 @@ export function getTimeBucket({ albumId, assetType, bbox, isFavorite, isTrashed,
     key?: string;
     order?: AssetOrder;
     personId?: string;
+    personIds?: string[];
     slug?: string;
     tagId?: string;
     tagIds?: string[];
@@ -6477,6 +6478,7 @@ export function getTimeBucket({ albumId, assetType, bbox, isFavorite, isTrashed,
         key,
         order,
         personId,
+        personIds,
         slug,
         tagId,
         tagIds,
@@ -6493,7 +6495,7 @@ export function getTimeBucket({ albumId, assetType, bbox, isFavorite, isTrashed,
 /**
  * Get time buckets
  */
-export function getTimeBuckets({ albumId, assetType, bbox, isFavorite, isTrashed, key, order, personId, slug, tagId, tagIds, userId, visibility, withCoordinates, withPartners, withStacked }: {
+export function getTimeBuckets({ albumId, assetType, bbox, isFavorite, isTrashed, key, order, personId, personIds, slug, tagId, tagIds, userId, visibility, withCoordinates, withPartners, withStacked }: {
     albumId?: string;
     assetType?: AssetTypeEnum;
     bbox?: string;
@@ -6502,6 +6504,7 @@ export function getTimeBuckets({ albumId, assetType, bbox, isFavorite, isTrashed
     key?: string;
     order?: AssetOrder;
     personId?: string;
+    personIds?: string[];
     slug?: string;
     tagId?: string;
     tagIds?: string[];
@@ -6523,6 +6526,7 @@ export function getTimeBuckets({ albumId, assetType, bbox, isFavorite, isTrashed
         key,
         order,
         personId,
+        personIds,
         slug,
         tagId,
         tagIds,
