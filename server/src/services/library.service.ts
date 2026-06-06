@@ -545,7 +545,11 @@ export class LibraryService extends BaseService {
 
     const promises = [];
     if (assetIdsToOffline.length > 0) {
-      promises.push(this.assetRepository.updateAll(assetIdsToOffline, { isOffline: true, deletedAt: new Date() }));
+      // LikFoto: Offline-gegangene externe Assets NICHT in den Papierkorb verschieben (kein deletedAt) –
+      // sonst würden auf Band ausgelagerte (HSM) Originale nach der Trash-Frist endgültig gelöscht.
+      // Nur als offline markieren -> dauerhaft browsbar (Thumbnail + "auf Band"-Badge); wird automatisch
+      // wieder online, sobald die Datei beim Recall erneut im Import-Pfad liegt (siehe assetIdsToOnline).
+      promises.push(this.assetRepository.updateAll(assetIdsToOffline, { isOffline: true }));
     }
 
     if (trashedAssetIdsToOffline.length > 0) {

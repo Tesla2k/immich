@@ -557,15 +557,14 @@ limit
 -- AssetRepository.detectOfflineExternalAssets
 update "asset"
 set
-  "isOffline" = $1,
-  "deletedAt" = $2
+  "isOffline" = $1
 where
-  "isOffline" = $3
-  and "isExternal" = $4
-  and "libraryId" = $5::uuid
+  "isOffline" = $2
+  and "isExternal" = $3
+  and "libraryId" = $4::uuid
   and (
-    not "originalPath" like $6
-    or "originalPath" like $7
+    not "originalPath" like $5
+    or "originalPath" like $6
   )
 
 -- AssetRepository.filterNewExternalAssetPaths

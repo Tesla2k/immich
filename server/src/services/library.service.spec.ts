@@ -360,7 +360,6 @@ describe(LibraryService.name, () => {
 
       expect(mocks.asset.updateAll).toHaveBeenCalledWith([asset.id], {
         isOffline: true,
-        deletedAt: expect.anything(),
       });
     });
 
@@ -382,7 +381,6 @@ describe(LibraryService.name, () => {
 
       expect(mocks.asset.updateAll).toHaveBeenCalledWith([asset.id], {
         isOffline: true,
-        deletedAt: expect.anything(),
       });
     });
 

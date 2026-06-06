@@ -1068,9 +1068,9 @@ export class AssetRepository {
 
     return this.db
       .updateTable('asset')
+      // LikFoto: kein deletedAt -> ausgelagerte externe Assets landen nicht im Papierkorb (HSM; vgl. library.service.ts)
       .set({
         isOffline: true,
-        deletedAt: new Date(),
       })
       .where('isOffline', '=', false)
       .where('isExternal', '=', true)
