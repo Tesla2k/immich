@@ -39,13 +39,23 @@
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
 
-  // Default: nichts ausgewählt = alle Bilder. Tags UND Personen verengen (alles UND-verknüpft).
+  // Freitext-Suche (Beschreibung + Dateiname), debounced: Eingabe -> nach 400ms in searchTerm.
+  let searchInput = $state('');
+  let searchTerm = $state('');
+  let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  const onSearchInput = () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => (searchTerm = searchInput.trim()), 400);
+  };
+
+  // Default: nichts ausgewählt = alle Bilder. Tags UND Personen UND Freitext verengen (alles UND-verknüpft).
   const options = $derived({
     visibility: AssetVisibility.Timeline,
     withStacked: true,
     tagIds: selected.size > 0 ? [...selected] : undefined,
     personIds: selectedPeople.size > 0 ? [...selectedPeople] : undefined,
     assetType: mediaFilterStore.assetType,
+    searchTerm: searchTerm || undefined,
   });
 
   const buildTree = (tags: TagResponseDto[]): TagNode[] => {
@@ -165,6 +175,17 @@
 
     <!-- Ergebnisse als Timeline (mit Datums-Scrubber) -->
     <div class="flex flex-1 flex-col">
+      <!-- Freitext-Suche (Beschreibung + Dateiname) – UND-verknüpft mit Tags/Personen -->
+      <div class="mb-2">
+        <input
+          type="search"
+          bind:value={searchInput}
+          oninput={onSearchInput}
+          placeholder="Freitext suchen (Beschreibung / Dateiname) …"
+          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-gray-900"
+        />
+      </div>
+
       <!-- Personen-Filter (verhält sich wie Tags: alles UND-verknüpft) -->
       <div class="mb-2 border-b border-gray-200 pb-1 dark:border-gray-700">
         <SearchPeopleSection {selectedPeople} />

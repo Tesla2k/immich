@@ -84,6 +84,7 @@ interface AssetBuilderOptions {
   exifInfo?: boolean;
   status?: AssetStatus;
   assetType?: AssetType;
+  searchTerm?: string;
   visibility?: AssetVisibility;
   withCoordinates?: boolean;
   bbox?: BoundingBox;
@@ -743,7 +744,21 @@ export class AssetRepository {
             qb.where('asset.duplicateId', options.isDuplicate ? 'is not' : 'is', null),
           )
           .$if(!!options.tagId, (qb) => withTagId(qb, options.tagId!))
-          .$if(!!options.tagIds?.length, (qb) => hasTags(qb, options.tagIds!)),
+          .$if(!!options.tagIds?.length, (qb) => hasTags(qb, options.tagIds!))
+          .$if(!!options.searchTerm?.trim(), (qb) => {
+            const term = `%${options.searchTerm!.trim()}%`;
+            return qb.where((eb) =>
+              eb.or([
+                eb('asset.originalFileName', 'ilike', term),
+                eb.exists(
+                  eb
+                    .selectFrom('asset_exif')
+                    .whereRef('asset_exif.assetId', '=', 'asset.id')
+                    .where('asset_exif.description', 'ilike', term),
+                ),
+              ]),
+            );
+          }),
       )
       .selectFrom('asset')
       .select(sql<string>`("timeBucket" AT TIME ZONE 'UTC')::date::text`.as('timeBucket'))
@@ -857,6 +872,20 @@ export class AssetRepository {
           .$if(!!options.isTrashed, (qb) => qb.where('asset.status', '!=', AssetStatus.Deleted))
           .$if(!!options.tagId, (qb) => withTagId(qb, options.tagId!))
           .$if(!!options.tagIds?.length, (qb) => hasTags(qb, options.tagIds!))
+          .$if(!!options.searchTerm?.trim(), (qb) => {
+            const term = `%${options.searchTerm!.trim()}%`;
+            return qb.where((eb) =>
+              eb.or([
+                eb('asset.originalFileName', 'ilike', term),
+                eb.exists(
+                  eb
+                    .selectFrom('asset_exif')
+                    .whereRef('asset_exif.assetId', '=', 'asset.id')
+                    .where('asset_exif.description', 'ilike', term),
+                ),
+              ]),
+            );
+          })
           .orderBy(sql`(asset."localDateTime" AT TIME ZONE 'UTC')::date`, order)
           .orderBy('asset.fileCreatedAt', order),
       )

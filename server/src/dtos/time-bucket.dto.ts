@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 import type { BBoxDto } from 'src/dtos/bbox.dto';
 import { AssetOrder, AssetType, AssetVisibility } from 'src/enum';
 import { ValidateBBox } from 'src/utils/bbox';
@@ -73,6 +73,12 @@ export class TimeBucketDto {
     description: 'Filter by asset type (IMAGE, VIDEO, AUDIO, OTHER)',
   })
   assetType?: AssetType;
+
+  // LikFoto: Freitext-Suche in Beschreibung (asset_exif.description) + Dateiname, kombinierbar mit Tags/Personen.
+  @IsString()
+  @IsOptional()
+  @ApiProperty({ required: false })
+  searchTerm?: string;
 
   @ValidateBoolean({
     optional: true,
