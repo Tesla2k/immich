@@ -37,6 +37,10 @@
   const expanded = new SvelteSet<string>();
   const selectedPeople = new SvelteSet<string>();
 
+  // Tag-Suche: filtert den Tag-Baum im Panel (Label oder voller Pfad), nicht die Assets.
+  let tagSearch = $state('');
+  const tagSearchActive = $derived(tagSearch.trim().length > 0);
+
   let timelineManager = $state<TimelineManager>() as TimelineManager;
 
   // Freitext-Suche (Beschreibung + Dateiname), debounced: Eingabe -> nach 400ms in searchTerm.
@@ -121,6 +125,28 @@
     return top;
   };
 
+  // Baum nach Suchbegriff filtern: Treffer im Label/Pfad behalten; passt ein Knoten selbst,
+  // bleiben alle seine Kinder sichtbar (zum Weiterauswählen), sonst nur die passenden Zweige.
+  const filterTree = (nodes: TagNode[], q: string): TagNode[] => {
+    const ql = q.trim().toLowerCase();
+    if (!ql) {
+      return nodes;
+    }
+    const rec = (node: TagNode): TagNode | null => {
+      const selfMatch = node.label.toLowerCase().includes(ql) || node.value.toLowerCase().includes(ql);
+      const kids = node.children.map((c) => rec(c)).filter((c): c is TagNode => c !== null);
+      if (selfMatch) {
+        return node;
+      }
+      if (kids.length > 0) {
+        return { ...node, children: kids };
+      }
+      return null;
+    };
+    return nodes.map((n) => rec(n)).filter((n): n is TagNode => n !== null);
+  };
+  const visibleRoots = $derived(filterTree(roots, tagSearch));
+
   onMount(async () => {
     try {
       roots = buildTree(await getAllTags());
@@ -154,7 +180,7 @@
         onclick={() => toggleExpanded(node.id)}
         aria-label="Auf-/zuklappen"
       >
-        <Icon icon={expanded.has(node.id) ? mdiChevronDown : mdiChevronRight} size="1.1em" />
+        <Icon icon={expanded.has(node.id) || tagSearchActive ? mdiChevronDown : mdiChevronRight} size="1.1em" />
       </button>
     {:else}
       <span class="w-5"></span>
@@ -171,7 +197,7 @@
       <span class="text-sm">{node.label}</span>
     </label>
   </div>
-  {#if node.children.length > 0 && expanded.has(node.id)}
+  {#if node.children.length > 0 && (expanded.has(node.id) || tagSearchActive)}
     {#each node.children as child (child.id)}
       {@render tagRow(child, depth + 1)}
     {/each}
@@ -200,10 +226,23 @@
           </Button>
         {/if}
       </div>
+
+      <!-- Tag-Suche: filtert die Tag-Liste (Label/Pfad) – nicht die Assets -->
+      <div class="relative mb-2 ps-1">
+        <input
+          type="search"
+          bind:value={tagSearch}
+          placeholder="Tag suchen …"
+          class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm focus:border-primary focus:outline-none dark:border-gray-700 dark:bg-gray-900"
+        />
+      </div>
+
       {#if roots.length === 0}
         <Text size="small" color="secondary" class="ps-2">Keine Tags vorhanden.</Text>
+      {:else if visibleRoots.length === 0}
+        <Text size="small" color="secondary" class="ps-2">Keine passenden Tags.</Text>
       {:else}
-        {#each roots as node (node.id)}
+        {#each visibleRoots as node (node.id)}
           {@render tagRow(node, 0)}
         {/each}
       {/if}

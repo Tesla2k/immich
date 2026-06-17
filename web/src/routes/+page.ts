@@ -19,7 +19,8 @@ export const load = (async ({ fetch }) => {
 
     const authenticated = await loadUser();
     if (authenticated) {
-      redirect(307, Route.photos());
+      // LikFoto: Startseite = Nach Tags filtern (zentrales Werkzeug) statt der Foto-Timeline
+      redirect(307, Route.tagFilter());
     }
 
     if (serverConfigManager.value.isInitialized) {

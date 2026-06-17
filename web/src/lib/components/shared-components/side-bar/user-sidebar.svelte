@@ -31,7 +31,10 @@
 </script>
 
 <Sidebar ariaLabel={$t('primary')}>
-  <!-- LikFoto: Suchen ganz oben (zentrales Werkzeug) -->
+  <!-- LikFoto: Nach Tags filtern ganz oben (zentrales Werkzeug + Startseite) -->
+  <NavbarItem title="Nach Tags filtern" href={Route.tagFilter()} icon={mdiFilterMultipleOutline} />
+
+  <!-- LikFoto: Suchen -->
   {#if featureFlagsManager.value.search}
     <NavbarItem title={$t('search')} href={Route.find()} icon={mdiMagnify} />
   {/if}
@@ -44,8 +47,6 @@
 
   {#if $preferences.tags.enabled && $preferences.tags.sidebarWeb}
     <NavbarItem title={$t('tags')} href={Route.tags()} icon={{ icon: mdiTagMultipleOutline, flipped: true }} />
-    <!-- LikFoto: Tags als Filter (mehrere = UND) -->
-    <NavbarItem title="Nach Tags filtern" href={Route.tagFilter()} icon={mdiFilterMultipleOutline} />
   {/if}
 
   {#if $preferences.sharedLinks.enabled && $preferences.sharedLinks.sidebarWeb}
