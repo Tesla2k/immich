@@ -98,8 +98,21 @@
         top.push(node);
       }
     }
+    // Numerische Labels (z. B. Jahrestag "1.", "2." … "50.") numerisch statt lexikografisch sortieren,
+    // damit "10." nicht vor "2." landet. Führende Ganzzahl zählt; sonst alphabetisch.
+    const numPrefix = (s: string): number | null => {
+      const m = /^\s*(\d+)\s*\.?\s*$/.exec(s);
+      return m ? Number(m[1]) : null;
+    };
     const sortRec = (nodes: TagNode[]) => {
-      nodes.sort((a, b) => a.label.localeCompare(b.label));
+      nodes.sort((a, b) => {
+        const na = numPrefix(a.label);
+        const nb = numPrefix(b.label);
+        if (na !== null && nb !== null) {
+          return na - nb;
+        }
+        return a.label.localeCompare(b.label);
+      });
       for (const n of nodes) {
         sortRec(n.children);
       }

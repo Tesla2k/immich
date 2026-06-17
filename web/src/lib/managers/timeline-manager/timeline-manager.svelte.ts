@@ -23,7 +23,7 @@ import {
   type TimelineDateTime,
   type TimelineYearMonth,
 } from '$lib/utils/timeline-util';
-import { AssetOrder, getAssetInfo, getTimeBuckets, type AssetResponseDto } from '@immich/sdk';
+import { AssetOrder, AssetTypeEnum, getAssetInfo, getTimeBuckets, type AssetResponseDto } from '@immich/sdk';
 import { clamp, isEqual } from 'lodash-es';
 import { SvelteDate, SvelteSet } from 'svelte/reactivity';
 import { isMismatched, updateObject } from './internal/utils.svelte';
@@ -604,6 +604,18 @@ export class TimelineManager extends VirtualScrollManager {
       isMismatched(this.#options.isFavorite, asset.isFavorite) ||
       isMismatched(this.#options.isTrashed, asset.isTrashed) ||
       (this.#options.tagId && asset.tags && !asset.tags.includes(this.#options.tagId)) ||
+      // LikFoto: Tag-Filter nutzt tagIds (Plural, UND-Verknüpfung). isExcluded läuft auch beim
+      // Websocket-Upsert (z.B. Tagger/Editor aktualisiert Assets) – ohne diese Prüfung rutschen
+      // fremde Assets in den gefilterten View. Guard auf asset.tags, weil Bucket-Load-Assets keine
+      // tags tragen (die sind serverseitig schon gefiltert) und sonst fälschlich rausflögen.
+      (this.#options.tagIds &&
+        this.#options.tagIds.length > 0 &&
+        asset.tags &&
+        !this.#options.tagIds.every((id) => asset.tags!.includes(id))) ||
+      // assetType ist clientseitig verifizierbar (isVideo immer gesetzt) – verhindert, dass ein
+      // per Upsert eintreffendes Video/Bild im jeweils anderen Medienfilter auftaucht.
+      (this.#options.assetType === AssetTypeEnum.Image && asset.isVideo) ||
+      (this.#options.assetType === AssetTypeEnum.Video && !asset.isVideo) ||
       (this.#options.assetFilter !== undefined && !this.#options.assetFilter.has(asset.id))
     );
   }
