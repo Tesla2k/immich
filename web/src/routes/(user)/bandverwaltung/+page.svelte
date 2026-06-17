@@ -126,6 +126,29 @@
     {#if loading && !stats}
       <Text color="secondary">Lädt …</Text>
     {:else if stats}
+      <!-- Operator-Meldungen (ganz oben: wichtigste Info / nächste Schritte) -->
+      <div class="flex flex-col gap-3 rounded-3xl bg-subtle p-5 text-primary">
+        <div class="flex items-center gap-3">
+          <Icon icon={mdiAlertCircleOutline} size="24" />
+          <Text fontWeight="medium">Meldungen / nächste Schritte</Text>
+        </div>
+        {#if actions.length === 0}
+          <div class="flex items-center gap-2">
+            <Icon icon={mdiInformationOutline} size="20" />
+            <Text size="small" color="secondary">Keine offenen Meldungen.</Text>
+          </div>
+        {:else}
+          <ul class="flex flex-col gap-2">
+            {#each actions as action (action.id)}
+              <li class="flex items-start gap-2">
+                <Icon icon={mdiAlertCircleOutline} size="20" />
+                <Text size="small">{action.message}</Text>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+
       <!-- Kennzahlen -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {@render stat(
@@ -211,28 +234,6 @@
         </div>
       </div>
 
-      <!-- Operator-Meldungen -->
-      <div class="flex flex-col gap-3 rounded-3xl bg-subtle p-5 text-primary">
-        <div class="flex items-center gap-3">
-          <Icon icon={mdiAlertCircleOutline} size="24" />
-          <Text fontWeight="medium">Meldungen / nächste Schritte</Text>
-        </div>
-        {#if actions.length === 0}
-          <div class="flex items-center gap-2">
-            <Icon icon={mdiInformationOutline} size="20" />
-            <Text size="small" color="secondary">Keine offenen Meldungen.</Text>
-          </div>
-        {:else}
-          <ul class="flex flex-col gap-2">
-            {#each actions as action (action.id)}
-              <li class="flex items-start gap-2">
-                <Icon icon={mdiAlertCircleOutline} size="20" />
-                <Text size="small">{action.message}</Text>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </div>
     {/if}
   </div>
 </UserPageLayout>
