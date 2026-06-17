@@ -16,16 +16,16 @@
   import SearchPeopleSection from '$lib/components/shared-components/search-bar/search-people-section.svelte';
   import AssetSelectControlBar from '$lib/components/timeline/AssetSelectControlBar.svelte';
   import Timeline from '$lib/components/timeline/Timeline.svelte';
-  import { AssetAction } from '$lib/constants';
+  import { AssetAction, MediaType } from '$lib/constants';
   import { assetMultiSelectManager } from '$lib/managers/asset-multi-select-manager.svelte';
   import { TimelineManager } from '$lib/managers/timeline-manager/timeline-manager.svelte';
   import { getAssetBulkActions } from '$lib/services/asset.service';
   import { mediaFilterStore } from '$lib/stores/media-filter.svelte';
   import { preferences } from '$lib/stores/user.store';
   import { handleError } from '$lib/utils/handle-error';
-  import { AssetVisibility, getAllTags, type TagResponseDto } from '@immich/sdk';
+  import { AssetVisibility, getAllPeople, getAllTags, type TagResponseDto } from '@immich/sdk';
   import { ActionButton, Button, CommandPaletteDefaultProvider, Icon, Text } from '@immich/ui';
-  import { mdiChevronDown, mdiChevronRight, mdiDotsVertical, mdiTagMultipleOutline } from '@mdi/js';
+  import { mdiChevronDown, mdiChevronRight, mdiClose, mdiDotsVertical, mdiTagMultipleOutline } from '@mdi/js';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
   import { SvelteSet } from 'svelte/reactivity';
@@ -57,6 +57,27 @@
     assetType: mediaFilterStore.assetType,
     searchTerm: searchTerm || undefined,
   });
+
+  // id -> Label/Name für die aktiven-Filter-Chips
+  let peopleById = $state(new Map<string, string>());
+  const tagLabelById = $derived.by(() => {
+    const m = new Map<string, string>();
+    const walk = (nodes: TagNode[]) => {
+      for (const n of nodes) {
+        m.set(n.id, n.label);
+        walk(n.children);
+      }
+    };
+    walk(roots);
+    return m;
+  });
+  const mediaLabel = $derived(
+    mediaFilterStore.value === MediaType.Image
+      ? 'nur Bilder'
+      : mediaFilterStore.value === MediaType.Video
+        ? 'nur Filme'
+        : 'Bilder und Filme',
+  );
 
   const buildTree = (tags: TagResponseDto[]): TagNode[] => {
     const byId = new Map<string, TagNode & { parentId: string | null }>();
@@ -95,6 +116,8 @@
           expanded.add(r.id);
         }
       }
+      const ppl = await getAllPeople({ withHidden: false });
+      peopleById = new Map(ppl.people.map((p) => [p.id, p.name || 'Unbenannt']));
     } catch (error) {
       handleError(error, 'Tags konnten nicht geladen werden.');
     }
@@ -191,15 +214,36 @@
         <SearchPeopleSection {selectedPeople} />
       </div>
 
-      <div class="flex items-center gap-2 pb-2 ps-1">
+      <div class="flex flex-wrap items-center gap-1.5 pb-2 ps-1">
         <Icon icon={mdiTagMultipleOutline} size="1.2em" />
-        <Text size="small" color="secondary">
-          {#if selected.size === 0 && selectedPeople.size === 0}
-            Alle Bilder – wähle Tags und/oder Personen zum Filtern (mehrere = UND)
-          {:else}
-            Gefiltert nach {selected.size} Tag(s) + {selectedPeople.size} Person(en) – nur Bilder, die alle erfüllen
-          {/if}
-        </Text>
+        <Text size="small" color="secondary">{mediaLabel}</Text>
+        {#if selected.size === 0 && selectedPeople.size === 0}
+          <Text size="small" color="secondary">– alle (Tags/Personen zum Filtern wählen, mehrere = UND)</Text>
+        {:else}
+          <Text size="small" color="secondary">– gefiltert, alle erfüllt:</Text>
+          {#each [...selected] as id (id)}
+            <button
+              type="button"
+              class="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary hover:bg-primary/25"
+              onclick={() => selected.delete(id)}
+              title="Tag-Filter entfernen"
+            >
+              {tagLabelById.get(id) ?? '…'}
+              <Icon icon={mdiClose} size="0.9em" />
+            </button>
+          {/each}
+          {#each [...selectedPeople] as id (id)}
+            <button
+              type="button"
+              class="flex items-center gap-1 rounded-full bg-gray-200 px-2 py-0.5 text-xs hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
+              onclick={() => selectedPeople.delete(id)}
+              title="Personen-Filter entfernen"
+            >
+              {peopleById.get(id) ?? 'Person'}
+              <Icon icon={mdiClose} size="0.9em" />
+            </button>
+          {/each}
+        {/if}
       </div>
 
       <section class="flex-1 overflow-auto immich-scrollbar">
