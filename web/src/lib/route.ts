@@ -117,6 +117,8 @@ export const Route = {
   eventUpload: () => '/event-upload',
   // LikFoto: Tag-Facettenfilter (mehrere Tags = UND)
   tagFilter: () => '/tag-filter',
+  // LikFoto: Bandverwaltung (HSM/Tape) — Belegung, Auslagern, Operator-Meldungen
+  bandverwaltung: () => '/bandverwaltung',
 
   // sharing
   sharing: () => '/sharing',

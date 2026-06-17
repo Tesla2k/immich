@@ -12,6 +12,7 @@
     mdiAccountOutline,
     mdiArchiveArrowDown,
     mdiArchiveArrowDownOutline,
+    mdiDatabaseOutline,
     mdiFilterMultipleOutline,
     mdiHeart,
     mdiHeartOutline,
@@ -64,6 +65,9 @@
 
   <!-- LikFoto: selten genutzt, abgesetzt -->
   <NavbarGroup title={$t('library')} size="tiny" />
+
+  <!-- LikFoto: Bandverwaltung (HSM/Tape) -->
+  <NavbarItem title="Bandverwaltung" href={Route.bandverwaltung()} icon={mdiDatabaseOutline} />
 
   <NavbarItem title={$t('utilities')} href={Route.utilities()} icon={mdiToolboxOutline} activeIcon={mdiToolbox} />
 
